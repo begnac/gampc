@@ -52,8 +52,8 @@ class __unit__(mixins.UnitServerMixin, unit.Unit):
         yield action.ActionInfo('previous', self.mpd_command_cb, _("_Previous"), ['<Alt>Left', 'AudioPrev'], dangerous=True)
         fadeout = action.ActionInfo('fadeout-then', self.fadeout_then_cb, arg_format='b')
         yield fadeout
-        yield fadeout.derive(_("Stop [fadeout]"), ['<Alt>End', '<Shift>AudioStop'], True)
-        yield fadeout.derive(_("Next [fadeout]"), ['<Alt>Page_Down'], False)
+        yield fadeout.derive(_("Stop [fadeout]"), ['<Alt><Shift>Down', '<Shift>AudioStop'], True)
+        yield fadeout.derive(_("Next [fadeout]"), ['<Alt><Shift>Right', '<Shift>AudioNext'], False)
         yield action.ActionInfo('volume-popup', self.volume_popup_cb, _("Adjust volume"), ['<Alt>v'])
         volume = action.ActionInfo('volume', self.volume_cb, arg_format='(ib)', dangerous=True)
         yield volume
@@ -62,10 +62,10 @@ class __unit__(mixins.UnitServerMixin, unit.Unit):
         yield volume.derive(_("Mute"), ['<Control>AudioMute'], (0, False))
         jump = action.ActionInfo('jump', self.jump_cb, arg_format='(ib)', dangerous=True)
         yield jump
-        yield jump.derive(_("Restart playback"), ['<Shift><Alt>Up'], (0, False))
-        yield jump.derive(_("End of song (-{} seconds)").format(15), ['<Shift><Alt>Down'], (-15, False))
-        yield jump.derive(_("Skip backwards ({} seconds)").format(5), ['<Shift><Alt>Left'], (-5, True))
-        yield jump.derive(_("Skip forwards ({} seconds)").format(5), ['<Shift><Alt>Right'], (5, True))
+        yield jump.derive(_("Restart playback"), ['<Alt>comma'], (0, False))
+        yield jump.derive(_("End of song (-{} seconds)").format(15), ['<Alt>period'], (-15, False))
+        yield jump.derive(_("Skip backwards ({} seconds)").format(5), ['<Alt>less'], (-5, True))
+        yield jump.derive(_("Skip forwards ({} seconds)").format(5), ['<Alt>greater'], (5, True))
 
     @hold_app
     @ampd.task

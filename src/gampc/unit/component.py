@@ -45,7 +45,7 @@ class __unit__(unit.Unit):
         self.start_menu = Gio.Menu()
 
         self.menu = Gio.Menu()
-        self.menu.append_section(_("Press <Ctrl> for a new instance"), self.start_menu)
+        self.menu.append_section(_("Press <Alt> for a new instance"), self.start_menu)
         self.menu.append_section(None, self.stop_family.get_menu())
         self.regenerate_start()
 
@@ -62,7 +62,7 @@ class __unit__(unit.Unit):
         start = action.ActionInfo('component-start', self.component_start_cb, arg_format='(sb)')
         yield start
         for component in self._registered_components.values():
-            yield start.derive(component.title, ['<Alt>' + component.key], arg=GLib.Variant('(sb)', (component.name, False)))
+            yield start.derive(component.title, ['<Control>' + component.key], arg=GLib.Variant('(sb)', (component.name, False)))
             yield start.derive(None, ['<Control><Alt>' + component.key], arg=GLib.Variant('(sb)', (component.name, True)))
 
     def generate_stop_actions(self):
