@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: GAMPC 0.4.0\n"
 "Report-Msgid-Bugs-To: cangeb@free.fr\n"
-"POT-Creation-Date: 2026-08-12 12:44+0200\n"
-"PO-Revision-Date: 2026-08-12 12:47+0200\n"
+"POT-Creation-Date: 2026-12-05 23:40+0100\n"
+"PO-Revision-Date: 2026-12-05 23:41+0100\n"
 "Last-Translator: Itaï BEN YAACOV <candeb@free.fr>\n"
 "Language: fr\n"
 "Language-Team: French\n"
@@ -16,7 +16,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.17.0\n"
+"Generated-By: Babel 2.18.0\n"
 
 #: src/gampc/__init__.py:43
 msgid ""
@@ -125,8 +125,8 @@ msgid "_Component"
 msgstr "_Composantes"
 
 #: src/gampc/unit/component.py:48
-msgid "Press <Ctrl> for a new instance"
-msgstr "Appuyer sur <Ctrl> pour une nouvelle instance"
+msgid "Press <Alt> for a new instance"
+msgstr "Appuyer sur <Alt> pour une nouvelle instance"
 
 #: src/gampc/unit/component.py:69
 msgid "Stop component"
@@ -215,7 +215,7 @@ msgstr "Remplacer la file de lecture"
 msgid "Add to play queue with high priority"
 msgstr "Ajouter à la file de lecture avec priorité élevée"
 
-#: src/gampc/unit/mixins.py:148 src/gampc/unit/playlist.py:368
+#: src/gampc/unit/mixins.py:148 src/gampc/unit/playlist.py:385
 msgid "Save as playlist"
 msgstr "Sauvegarder comme liste de lecture"
 
@@ -290,41 +290,41 @@ msgstr "Retour en arrière ({} secondes)"
 msgid "Skip forwards ({} seconds)"
 msgstr "Avancer ({} secondes)"
 
-#: src/gampc/unit/playlist.py:216
+#: src/gampc/unit/playlist.py:222
 msgid "Playlist"
 msgstr "Liste de lecture"
 
-#: src/gampc/unit/playlist.py:292
+#: src/gampc/unit/playlist.py:309
 msgid "Rename"
 msgstr "Renommer"
 
-#: src/gampc/unit/playlist.py:293 src/gampc/view/actions.py:162
+#: src/gampc/unit/playlist.py:310 src/gampc/view/actions.py:162
 msgid "Delete"
 msgstr "Supprimer"
 
-#: src/gampc/unit/playlist.py:294
+#: src/gampc/unit/playlist.py:311
 msgid "Update from play queue"
 msgstr "Mettre à jour depuis la file de lecture"
 
-#: src/gampc/unit/playlist.py:318
+#: src/gampc/unit/playlist.py:335
 #, python-brace-format
 msgid "Replace existing playlist {name}?"
 msgstr "Remplacer la liste de lecture existante {name} ?"
 
-#: src/gampc/unit/playlist.py:339
+#: src/gampc/unit/playlist.py:356
 msgid "Rename playlist folder"
 msgstr "Renommer le dossier de listes de lecture"
 
-#: src/gampc/unit/playlist.py:339
+#: src/gampc/unit/playlist.py:356
 msgid "Rename playlist"
 msgstr "Renommer la liste de lecture"
 
-#: src/gampc/unit/playlist.py:357
+#: src/gampc/unit/playlist.py:374
 #, python-brace-format
 msgid "Delete playlist {name}?"
 msgstr "Supprimer la liste de lecture {name} ?"
 
-#: src/gampc/unit/playlist.py:365
+#: src/gampc/unit/playlist.py:382
 msgid "Nothing to save!"
 msgstr "Rien à sauvegarder!"
 
