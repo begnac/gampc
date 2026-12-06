@@ -16,60 +16,11 @@
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
+from gi.repository import GObject
 from gi.repository import Gdk
 from gi.repository import Gtk
 
 from ..util import unit
-
-
-def load_theme_css(dark, app_css_provider):
-    Gtk.Settings.get_default().set_property('gtk-application-prefer-dark-theme', dark)
-
-    css = ''
-
-    css += '''
-    scale > trough > fill {
-      background-color: @theme_selected_bg_color;
-      border-color: @theme_selected_bg_color;
-    }
-    '''
-
-    css += '''
-    columnview.filter > listview > row {
-      background: blue;
-      color: white;
-    }
-    '''
-
-    css += '''
-    columnview > listview > row > cell:focus-within > editablelabel {
-      border-style: solid;
-      border-width: 1px;
-      border-radius: 5px;
-      border-bottom-color: @borders;
-      border-left-color: @borders;
-      border-right-color: @borders;
-      border-top-color: @borders;
-    }
-    '''
-
-    drop_color = 'rgb(38,162,105)' if dark else 'rgb(46,194,126)'
-    css += f'''
-      columnview > listview:drop(active) > row.drop-row {{
-      border-bottom-color: {drop_color};
-    }}
-    '''
-
-    N = 4
-    for d in range(N ** 3):
-        colors = [((d // (N ** k)) % N) * 255 / (N - 1) for k in range(3)]
-        css += f'''
-          columnview > listview > row > cell.duplicate-{d} {{
-          background: rgba({colors[0]},{colors[1]},{colors[2]},0.5);
-        }}
-        '''
-
-    app_css_provider.load_from_string(css)
 
 
 PLAYING_CSS = '''
@@ -96,22 +47,82 @@ class __unit__(unit.Unit):
         self.require('persistent')
         self.require('server')
 
-        self.app_theme_css_provider = Gtk.CssProvider()
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), self.app_theme_css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        app_css_provider = Gtk.CssProvider()
+        app_css_provider.load_from_string(self.get_app_css())
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), app_css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.unit_persistent.bind_property('dark', app_css_provider, 'prefers-color-scheme', GObject.BindingFlags.SYNC_CREATE, self.color_scheme_transform)
+        self.unit_persistent.bind_property('dark', Gtk.Settings.get_default(), 'gtk-interface-color-scheme', GObject.BindingFlags.SYNC_CREATE, self.color_scheme_transform)
 
-        self.unit_persistent.connect('notify::dark', self.notify_dark_cb, self.app_theme_css_provider)
-        load_theme_css(self.unit_persistent.dark, self.app_theme_css_provider)
-
-        self.playing_css_provider = Gtk.CssProvider()
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), self.playing_css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
-
-        self.unit_server.ampd_server_properties.connect('notify::current-song', self.notify_current_song_cb, self.playing_css_provider)
-        load_playing_css(self.unit_server.ampd_server_properties.current_song, self.playing_css_provider)
-
-    @staticmethod
-    def notify_dark_cb(persistent, pspec, app_css_provider):
-        load_theme_css(persistent.dark, app_css_provider)
+        playing_css_provider = Gtk.CssProvider()
+        load_playing_css(self.unit_server.ampd_server_properties.current_song, playing_css_provider)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), playing_css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.unit_server.ampd_server_properties.connect('notify::current-song', self.notify_current_song_cb, playing_css_provider)
 
     @staticmethod
     def notify_current_song_cb(server_properties, pspec, playing_css_provider):
         load_playing_css(server_properties.current_song, playing_css_provider)
+
+    @staticmethod
+    def color_scheme_transform(binding, dark):
+        return Gtk.InterfaceColorScheme.DARK if dark else Gtk.InterfaceColorScheme.LIGHT
+
+    @staticmethod
+    def get_app_css():
+        css = ''
+
+        css += '''
+        scale > trough > fill {
+          background-color: @theme_selected_bg_color;
+          border-color: @theme_selected_bg_color;
+        }
+        '''
+
+        css += '''
+        columnview.filter > listview > row {
+          background: blue;
+          color: white;
+        }
+        '''
+
+        css += '''
+        columnview > listview > row > cell:focus-within > editablelabel {
+          border-style: solid;
+          border-width: 1px;
+          border-radius: 5px;
+          border-bottom-color: @borders;
+          border-left-color: @borders;
+          border-right-color: @borders;
+          border-top-color: @borders;
+        }
+        '''
+
+        # drop_color = 'rgb(38,162,105)' if dark else 'rgb(46,194,126)'
+        # drop_color = 'yellow'
+        # css += f'''
+        #   columnview > listview:drop(active) > row.drop-row {{
+        #   border-bottom-color: {drop_color};
+        # }}
+        # '''
+        css += '''
+        @media (prefers-color-scheme: light) {
+          columnview > listview:drop(active) > row.drop-row {
+            border-bottom-color: #2ec27e;
+          }
+        }
+        @media (prefers-color-scheme: dark) {
+          columnview > listview:drop(active) > row.drop-row {
+            border-bottom-color: #26a269;
+          }
+        }
+        '''
+
+        N = 4
+        for d in range(N ** 3):
+            colors = [((d // (N ** k)) % N) * 255 / (N - 1) for k in range(3)]
+            css += f'''
+              columnview > listview > row > cell.duplicate-{d} {{
+              background: rgba({colors[0]},{colors[1]},{colors[2]},0.5);
+            }}
+            '''
+
+        return css
