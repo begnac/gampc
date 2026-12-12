@@ -54,8 +54,8 @@ class LogWidget(cleanup.CleanupSignalMixin, Gtk.ScrolledWindow):
         message.add_css_class(record.levelname)
 
         icon_name = 'dialog-' + \
-            ('error' if record.levelname in ('ERROR', 'CRITICAL') else \
-             'warning' if record.levelname in ('WAGNING',) else \
+            ('error' if record.levelname in ('ERROR', 'CRITICAL') else
+             'warning' if record.levelname in ('WAGNING',) else
              'information')
         icon = Gtk.Image(icon_name=icon_name, css_name='message-icon')
         icon.add_css_class('message-icon')
