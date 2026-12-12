@@ -71,6 +71,31 @@ class __unit__(unit.Unit):
         css = ''
 
         css += '''
+        box.logger > box.INFO > .message-icon {
+          background-color: @success_color;
+          background-image: none;
+        }
+        box.logger > box.WARNING > .message-icon {
+          background-color: @warning_color;
+          background-image: none;
+        }
+        box.logger > box.ERROR > .message-icon {
+          background-color: @error_color;
+          background-image: none;
+        }
+        box.logger > box.CRITICAL > .message-icon {
+          background-image: none;
+          animation:critical-blink 1s linear infinite;
+        }
+
+        @keyframes critical-blink{
+          0%   {background-color: @error_color;}
+          50%  {background-color: @warning_color;}
+          100% {background-color: @error_color;}
+        }
+        '''
+
+        css += '''
         scale > trough > fill {
           background-color: @theme_selected_bg_color;
           border-color: @theme_selected_bg_color;

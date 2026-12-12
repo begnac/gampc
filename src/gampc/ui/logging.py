@@ -30,6 +30,7 @@ class Handler(logging.Handler):
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.timeout = timeout
         self.messages = []
+        self.box.add_css_class('logger')
 
     def remove_message(self, message):
         self._remove_message(message)
@@ -51,15 +52,15 @@ class Handler(logging.Handler):
     def emit(self, record):
         self.cull_messages(self.MAX_MESSAGES - 1)
 
-        message_icon = 'error' if record.levelno >= 40 else 'warning' if record.levelno >= 30 else 'information'
         message = Gtk.Box(spacing=5)
+        message.add_css_class(record.levelname)
 
-        message.button = Gtk.Button(icon_name='process-stop')
+        message.button = Gtk.Button(icon_name='process-stop-symbolic')
+        message.button.add_css_class('message-icon')
         message.button.connect('clicked', self.button_clicked_cb, message)
 
-        message.append(Gtk.Image(icon_name='dialog-' + message_icon))
-        message.append(Gtk.Label(wrap=True, label=record.msg, hexpand=True, halign=Gtk.Align.START))
         message.append(message.button)
+        message.append(Gtk.Label(wrap=True, label=record.msg, hexpand=True, halign=Gtk.Align.START))
 
         message.timeout = GLib.timeout_add(self.timeout, self.remove_message_timeout, message)
 

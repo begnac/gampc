@@ -28,32 +28,40 @@ from . import mixins
 
 
 class Handler(logging.Handler, GObject.Object):
-    log = GObject.Property()
+    __gsignals__ = {
+        'emit': (GObject.SIGNAL_RUN_FIRST, None, (object,)),
+    }
 
     def __init__(self):
         logging.Handler.__init__(self)
         GObject.Object.__init__(self)
-        self.flush()
 
     def emit(self, record):
-        self.log.append(record)
-        self.notify('log')
-
-    def flush(self):
-        self.log = []
+        GObject.Object.emit(self, 'emit', record)
 
 
 class LogWidget(cleanup.CleanupSignalMixin, Gtk.ScrolledWindow):
     def __init__(self, handler):
-        self.label = Gtk.Label(selectable=True, vexpand=True, halign=Gtk.Align.START, valign=Gtk.Align.END, hexpand=True)
-        super().__init__(child=self.label)
+        self.box = Gtk.Box(hexpand=True, vexpand=True, orientation=Gtk.Orientation.VERTICAL)
+        super().__init__(child=self.box)
+        self.box.add_css_class('logger')
 
-        self.connect_clean(handler, 'notify::log', self.handler_notify_log_cb)
+        self.connect_clean(handler, 'emit', self.handler_emit_cb)
         self.connect_clean(self.get_vadjustment(), 'changed', self.adjustment_changed_cb)
-        self.handler_notify_log_cb(handler, None)
 
-    def handler_notify_log_cb(self, handler, param):
-        self.label.set_text('\n'.join(handler.format(record) for record in handler.log))
+    def handler_emit_cb(self, handler, record):
+        message = Gtk.Box()
+        message.add_css_class(record.levelname)
+
+        icon_name = 'dialog-' + \
+            ('error' if record.levelname in ('ERROR', 'CRITICAL') else \
+             'warning' if record.levelname in ('WAGNING',) else \
+             'information')
+        icon = Gtk.Image(icon_name=icon_name, css_name='message-icon')
+        icon.add_css_class('message-icon')
+        message.append(icon)
+        message.append(Gtk.Label(selectable=True, label=handler.format(record)))
+        self.box.append(message)
 
     def adjustment_changed_cb(self, adjustment):
         adjustment.set_value(adjustment.get_upper())
