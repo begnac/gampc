@@ -102,38 +102,6 @@ class WithItemModelMixin:
         super().__init__(*args, **kwargs)
 
 
-# class ItemListStore(Gio.ListStore):
-#     def __init__(self, *, item_type, values=None):
-#         super().__init__(item_type=item_type)
-#         if values is not None:
-#             self.set_values(values)
-
-#     def remove_all(self):
-#         self.set_values([])
-
-#     def set_values(self, values):
-#         self.splice_values(0, None, values)
-
-#     def splice_values(self, pos, remove, values):
-#         if remove is None:
-#             remove = self.get_n_items() - pos
-#         values = list(values)
-#         add = len(values)
-#         for i in range(min(add, remove)):
-#             self[pos + i].new_value(values[i])
-#         if remove >= add:
-#             self[pos + add: pos + remove] = []
-#         else:
-#             self[pos + remove:pos + remove] = [self.get_item_type().pytype(value=values[remove + i]) for i in range(add - remove)]
-
-#     def index(self, value):
-#         found, position = self.find(value)
-#         if found:
-#             return position
-#         else:
-#             raise ValueError
-
-
 class ItemListStore(GObject.Object, Gio.ListModel):
     def __init__(self, *, item_type, values=None):
         super().__init__()
