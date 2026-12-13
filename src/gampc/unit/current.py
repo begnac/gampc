@@ -50,13 +50,12 @@ class Welcome(Gtk.Box):
     size = GObject.Property(type=int)
 
     def __init__(self):
-        super().__init__(vexpand=True, spacing=50)
+        super().__init__(vexpand=True, spacing=50, css_name='welcome')
 
         self.icon = Gtk.Image(icon_name='face-cool-gampc')
         self.bind_property('size', self.icon, 'pixel-size', GObject.BindingFlags(0), lambda x, y: y * 5)
 
         self.label = Gtk.Label(label=__application__.upper())
-        self.label.set_attributes(Pango.AttrList.from_string('0 -1 font-desc "Sans Bold", 0 -1 scale 5'))
 
         self.append(Gtk.Label(hexpand=True))
         self.append(self.icon)
@@ -64,68 +63,35 @@ class Welcome(Gtk.Box):
         self.append(Gtk.Label(hexpand=True))
 
 
-class Person(Gtk.Box):
-    def __init__(self, photo_cache, condition=None):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL)
+class Artist(Gtk.Box):
+    def __init__(self, photo_cache, name, secondary):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, css_name='artist')
 
-        self.photo_cache = photo_cache
-        self.condition = condition
+        if secondary:
+            self.add_css_class('secondary')
 
-        self.picture_box = None
-        self.label = Gtk.Label(vexpand=True, ellipsize=Pango.EllipsizeMode.MIDDLE, wrap=True, lines=3)
+        photo = photo_cache[name]
+        if photo:
+            self.append(Gtk.Picture(paintable=photo))
+            self.add_css_class('photo')
 
-        self.append(self.label)
-
-    def set_name(self, name):
-        if self.picture_box is not None:
-            self.remove(self.picture_box)
-            self.picture_box = None
-
-        if not name or (self.condition and not self.condition(name)):
-            self.set_visible(False)
-            return
-
-        self.label.set_label(name)
-
-        for component in get_names(name):
-            photo = self.photo_cache[component]
-            if photo:
-                picture = Gtk.Picture(paintable=photo)
-                if self.picture_box is None:
-                    self.picture_box = Gtk.Box(halign=Gtk.Align.CENTER)
-                    self.prepend(self.picture_box)
-                self.picture_box.append(picture)
-        self.set_visible(True)
-
-
-def get_names(name):
-    for sep in (', ', ' y '):
-        if sep in name:
-            for component in name.split(sep):
-                yield from get_names(component)
-            return
-    yield name
+        label = Gtk.Label(label=name, vexpand=True, ellipsize=Pango.EllipsizeMode.MIDDLE, wrap=True, lines=3)
+        label.add_css_class('name')
+        self.append(label)
 
 
 class Info(Gtk.Box):
     size = GObject.Property(type=int)
 
     def __init__(self):
-        super().__init__(hexpand=True, orientation=Gtk.Orientation.VERTICAL, homogeneous=True)
+        super().__init__(hexpand=True, orientation=Gtk.Orientation.VERTICAL, homogeneous=True, css_name='info')
         self.photos = PhotoCache()
 
-        self.artist = Person(self.photos)
-        self.artist.label.set_attributes(Pango.AttrList.from_string('0 -1 font-desc "Serif Bold", 0 -1 scale 2'))
-
-        self.performer = Person(self.photos, lambda name: name != 'Instrumental')
-        self.performer.label.set_attributes(Pango.AttrList.from_string('0 -1 font-desc "Sans", 0 -1 scale 2'))
-
-        artist_performer_box = Gtk.Box(vexpand=True, homogeneous=True, spacing=50)
-        artist_performer_box.append(self.artist)
-        artist_performer_box.append(self.performer)
+        self.artist_box = Gtk.Box(vexpand=True, homogeneous=True, spacing=50)
+        self.artist_box.append(Gtk.Box())
 
         self.title_label = Gtk.Label(vexpand=True, wrap=True)
-        self.title_label.set_attributes(Pango.AttrList.from_string('0 -1 font-desc "Sans Bold Italic", 0 -1 scale 3'))
+        self.title_label.add_css_class('title')
 
         self.genre_label = Gtk.Label()
         self.date_label = Gtk.Label()
@@ -141,8 +107,18 @@ class Info(Gtk.Box):
         info_box.append(self.title_label)
         info_box.append(data_box)
 
-        self.append(artist_performer_box)
+        self.append(self.artist_box)
         self.append(info_box)
+
+    def set_names(self, names=()):
+        self.artist_box.remove(self.artist_box.get_first_child())
+        secondary = False
+        box = Gtk.Box(vexpand=True, homogeneous=True, spacing=50)
+        self.artist_box.append(box)
+        for name in names:
+            if name is not None:
+                box.append(Artist(self.photos, name, secondary))
+                secondary = True
 
 
 class MyLayout(Gtk.BinLayout):
@@ -185,7 +161,37 @@ class CurrentWidget(cleanup.CleanupCssMixin, cleanup.CleanupSignalMixin, Gtk.Sta
         if song:
             scale += 3 * max(len(song.get('Artist', '')) - 20, len(song.get('Title', '')) - 20, 0)
         self.size = self.layout.size / scale
-        CSS = f'current label {{ font-size: {self.size}px; }}'
+        CSS = f'''
+        current > welcome > label {{
+          font-family: sans-serif;
+          font-weight: bold;
+          font-size: {self.size * 5}px;
+        }}
+        current artist > label.name {{
+          font-family: serif;
+          font-weight: bold;
+          font-size: {self.size * 2}px;
+        }}
+        current artist.secondary > label.name {{
+          font-family: sans-serif;
+          font-weight: normal;
+          font-size: {self.size * 2}px;
+        }}
+        current > info label {{
+          font-size: {self.size}px;
+        }}
+        current > info label.title {{
+          font-family: sans-serif;
+          font-weight: bold;
+          font-style: italic;
+          font-size: {self.size * 3}px;
+        }}
+        '''
+        # current artist.photo > label {{
+        #   font-family: sans-serif;
+        #   font-weight: normal;
+        #   font-size: {self.size}px;
+        # }}
         self.css_provider.load_from_string(CSS)
 
     def notify_size_cb(self, layout, pspec):
@@ -193,13 +199,21 @@ class CurrentWidget(cleanup.CleanupCssMixin, cleanup.CleanupSignalMixin, Gtk.Sta
 
     def notify_current_song_cb(self, pspec):
         if self.current_song:
-            self.info.artist.set_name(self.current_song.get('Artist', ''))
-            self.info.performer.set_name(self.current_song.get('Performer', ''))
+            artist = self.current_song.get('Artist')
+            performer = self.current_song.get('Performer')
+            names = []
+            if artist:
+                names += [artist]
+            if performer:
+                performer.replace(' y ', ', ')
+                names += performer.split(', ')
+            self.info.set_names(names)
             for field, label in self.labels:
                 label.set_label(self.current_song.get(field, ''))
             self.set_size()
             self.set_visible_child(self.info)
         else:
+            self.info.set_names()
             self.set_visible_child(self.welcome)
 
 
