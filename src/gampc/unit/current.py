@@ -64,11 +64,13 @@ class Welcome(Gtk.Box):
 
 
 class Artist(Gtk.Box):
-    def __init__(self, photo_cache, name, secondary):
+    def __init__(self, photo_cache, name, primary):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, css_name='artist')
 
-        if secondary:
-            self.add_css_class('secondary')
+        if primary:
+            self.add_css_class('primary')
+        else:
+            self.add_css_class('featrued')
 
         photo = photo_cache[name]
         if photo:
@@ -110,15 +112,16 @@ class Info(Gtk.Box):
         self.append(self.artist_box)
         self.append(info_box)
 
-    def set_names(self, names=()):
+    def set_names(self, primary=(), featured=()):
         self.artist_box.remove(self.artist_box.get_first_child())
-        secondary = False
         box = Gtk.Box(vexpand=True, homogeneous=True, spacing=50)
         self.artist_box.append(box)
-        for name in names:
+        for name in primary:
             if name is not None:
-                box.append(Artist(self.photos, name, secondary))
-                secondary = True
+                box.append(Artist(self.photos, name, True))
+        for name in featured:
+            if name is not None:
+                box.append(Artist(self.photos, name, False))
 
 
 class MyLayout(Gtk.BinLayout):
@@ -167,14 +170,15 @@ class CurrentWidget(cleanup.CleanupCssMixin, cleanup.CleanupSignalMixin, Gtk.Sta
           font-weight: bold;
           font-size: {self.size * 5}px;
         }}
-        current artist > label.name {{
+        current artist.primary > label.name {{
           font-family: serif;
           font-weight: bold;
-          font-size: {self.size * 2}px;
         }}
-        current artist.secondary > label.name {{
+        current artist.featured > label.name {{
           font-family: sans-serif;
           font-weight: normal;
+        }}
+        current artist > label.name {{
           font-size: {self.size * 2}px;
         }}
         current > info label {{
@@ -204,10 +208,12 @@ class CurrentWidget(cleanup.CleanupCssMixin, cleanup.CleanupSignalMixin, Gtk.Sta
             names = []
             if artist:
                 names += [artist]
-            if performer:
+            if performer and performer != 'Instrumental':
                 performer.replace(' y ', ', ')
-                names += performer.split(', ')
-            self.info.set_names(names)
+                featured = performer.split(', ')
+            else:
+                featured = ()
+            self.info.set_names([artist], featured)
             for field, label in self.labels:
                 label.set_label(self.current_song.get(field, ''))
             self.set_size()
