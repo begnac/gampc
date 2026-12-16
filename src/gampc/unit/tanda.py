@@ -785,8 +785,7 @@ class __unit__(mixins.UnitConfigMixin, cleanup.CleanupCssMixin, mixins.UnitCompo
         self.db.clean_database()
 
     def action_tanda_define_cb(self, action, parameter, view):
-        filenames = view.get_filenames(True)
-        songs = [self.unit_database.cache[name] for name in filenames]
+        songs = [item.value for item in view.get_selected_items()]
         self.db.new_tanda(songs)
 
     @ampd.task
