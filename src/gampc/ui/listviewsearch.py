@@ -23,7 +23,7 @@ from gi.repository import Gtk
 class ListViewSearch(Gtk.SearchEntry):
     def __init__(self, widget, *args):
         super().__init__()
-        self.widget = widget
+        self.set_key_capture_widget(widget)
 
         search_action = Gtk.CallbackAction.new(self.search_action_cb)
         search_trigger = Gtk.KeyvalTrigger(keyval=Gdk.KEY_f, modifiers=Gdk.ModifierType.CONTROL_MASK)
@@ -40,27 +40,22 @@ class ListViewSearch(Gtk.SearchEntry):
         self.popover = Gtk.Popover(has_arrow=False, halign=Gtk.Align.START)
         self.popover.set_child(self)
 
-        self.connect('next-match', self.__class__.search_cb, widget, True, False, *args)
-        self.connect('previous-match', self.__class__.search_cb, widget, False, False, *args)
-        self.connect('search-changed', self.__class__.search_cb, widget, None, True, *args)
+        self.connect('next-match', self.__class__.search_cb, True, False, *args)
+        self.connect('previous-match', self.__class__.search_cb, False, False, *args)
+        self.connect('search-changed', self.__class__.search_cb, None, True, *args)
+        self.connect('search-started', self.__class__.search_started_cb, True)
         self.connect('stop-search', self.__class__.stop_search_cb)
         self.connect('activate', self.__class__.stop_search_cb)
 
     def cleanup(self):
-        self.widget.remove_controller(self.search_controller)
+        self.get_key_capture_widget().remove_controller(self.search_controller)
         del self.search_controller
         self.popover.set_child(None)
 
     def search_action_cb(self, widget, param):
-        self.popover.set_parent(widget)
-        self.popover.popup()
-        found, i, self.base = Gtk.BitsetIter.init_first(widget.get_model().get_selection())
-        if not found:
-            self.base = 0
-        self.pos = self.base
-        self.up = True
+        self.search_started_cb(False)
 
-    def search_cb(self, widget, up, from_base, test_func, *args):
+    def search_cb(self, up, from_base, test_func, *args):
         if up is None:
             up = self.up
         else:
@@ -74,6 +69,7 @@ class ListViewSearch(Gtk.SearchEntry):
             pos = self.pos - 1
 
         text = self.get_text()
+        widget = self.get_key_capture_widget()
         model = widget.get_model()
         n = len(model)
 
@@ -89,7 +85,19 @@ class ListViewSearch(Gtk.SearchEntry):
                 return
         self.add_css_class('error')
 
+    def search_started_cb(self, unselect):
+        widget = self.get_key_capture_widget()
+        self.popover.set_parent(widget)
+        self.popover.popup()
+        if unselect:
+            self.select_region(-1, -1)
+        found, i, self.base = Gtk.BitsetIter.init_first(widget.get_model().get_selection())
+        if not found:
+            self.base = 0
+        self.pos = self.base
+        self.up = True
+
     def stop_search_cb(self):
         self.popover.popdown()
         self.popover.unparent()
-        self.widget.scroll_to(self.pos, Gtk.ListScrollFlags.FOCUS, None)
+        self.get_key_capture_widget().scroll_to(self.pos, Gtk.ListScrollFlags.FOCUS, None)
