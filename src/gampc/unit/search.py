@@ -23,7 +23,7 @@ from ..util import item
 from ..util import misc
 from ..util import unit
 
-from ..view.actions import ViewWithCopy
+from ..view.actions import ViewWithCopySong
 
 from ..control import compound
 
@@ -32,7 +32,7 @@ from . import mixins
 
 class SearchWidget(compound.WidgetWithEntry):
     def __init__(self, fields, activate_cb, **kwargs):
-        view = ViewWithCopy(fields=fields, sortable=True, item_type=item.SongItem)
+        view = ViewWithCopySong(fields=fields, sortable=True, item_type=item.SongItem)
         super().__init__(view, activate_cb, **kwargs)
         view.add_context_menu_actions(self.generate_actions(), 'search', _("Search"))
         item.setup_find_duplicate_items(view.item_selection_model, ['Title', 'Artist', 'Performer', 'Date'])
